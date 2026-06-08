@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multiplications Magiques - QCM</title>
+    
+    <!-- Google Fonts pour un style enfantin et lisible -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Configuration Tailwind personnalisée -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Baloo 2"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            light: '#FFD166',
+                            DEFAULT: '#FF9F1C',
+                            dark: '#F77F00'
+                        },
+                        accent: {
+                            light: '#48CAE4',
+                            DEFAULT: '#00B4D8',
+                            dark: '#0077B6'
+                        },
+                        success: '#06D6A0',
+                        error: '#EF476F'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            /* Motif de fond ludique */
+            background-color: #f0f9ff;
+            background-image: radial-gradient(#bae6fd 2px, transparent 2px);
+            background-size: 30px 30px;
+        }
+        
+        /* Boutons style "Cartoon / 3D" */
+        .btn-3d {
+            transition: all 0.1s;
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            border-bottom-width: 0px;
+            margin-bottom: 4px;
+        }
+
+        /* Animations */
+        @keyframes pop {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop 0.3s ease-out forwards;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .animate-shake {
+            animation: shake 0.3s ease-in-out;
+        }
+
+        .hide { display: none !important; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 text-gray-800">
+
+    <!-- CONTENEUR PRINCIPAL -->
+    <div id="app" class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-accent-light relative animate-pop">
+        
+        <!-- ========================================== -->
+        <!-- VUE 1 : CONFIGURATION INITIALE ENSEIGNANT  -->
+        <!-- ========================================== -->
+        <div id="view-setup" class="p-8 hide">
+            <div class="text-center mb-6">
+                <span class="text-5xl mb-2 block">👩‍🏫</span>
+                <h1 class="text-3xl font-bold text-accent-dark">Bienvenue Professeur !</h1>
+                <p class="text-gray-500 mt-2">Pour commencer, veuillez configurer l'espace sécurisé.</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Mot de passe de l'espace maître :</label>
+                    <input type="password" id="setup-pwd" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-brand focus:outline-none text-lg" placeholder="Votre mot de passe secret">
+                </div>
+                <div>
+                    <label class="block font-semibold text-gray-700 mb-1">Indice en cas d'oubli :</label>
+                    <input type="text" id="setup-hint" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-brand focus:outline-none text-lg" placeholder="Ex: Mon animal de compagnie">
+                </div>
+                <button onclick="saveSetup()" class="btn-3d w-full mt-6 bg-success text-white font-bold text-xl py-3 rounded-xl border-b-4 border-green-600 hover:bg-green-400">
+                    Enregistrer et Démarrer
+                </button>
+                <p id="setup-error" class="text-error font-semibold text-center mt-2 hide">Veuillez remplir tous les champs.</p>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VUE 2 : ACCUEIL ÉLÈVE                      -->
+        <!-- ========================================== -->
+        <div id="view-home" class="p-8 text-center hide">
+            <!-- Bouton secret enseignant -->
+            <button onclick="showView('view-auth')" class="absolute top-4 right-4 text-gray-300 hover:text-accent-dark transition-colors" title="Espace Enseignant">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+            </button>
+
+            <span class="text-6xl mb-4 block">🚀</span>
+            <h1 class="text-4xl font-extrabold text-brand-dark mb-2">Multiplications Magiques</h1>
+            <p class="text-xl text-gray-600 mb-8">Prêt à tester tes super pouvoirs en calcul ?</p>
+
+            <div class="max-w-xs mx-auto">
+                <input type="text" id="student-name" class="w-full text-center px-4 py-3 rounded-xl border-4 border-accent-light focus:border-accent-dark focus:outline-none text-2xl font-bold mb-6 text-gray-700" placeholder="Ton Prénom">
+                
+                <!-- SÉLECTEUR DE NIVEAU -->
+                <div class="mb-6">
+                    <p class="text-xl text-gray-700 font-bold mb-3">Choisis ton niveau :</p>
+                    <div class="flex flex-col gap-3 justify-center">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="difficulty" value="facile" class="peer sr-only" checked>
+                            <div class="px-4 py-3 rounded-xl border-4 border-gray-200 text-gray-500 peer-checked:border-success peer-checked:bg-success/10 peer-checked:text-success font-bold text-lg transition-all flex justify-between items-center">
+                                <span>🟢 Facile</span>
+                                <span class="text-sm font-normal">⏱️ 6 min</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="difficulty" value="normal" class="peer sr-only">
+                            <div class="px-4 py-3 rounded-xl border-4 border-gray-200 text-gray-500 peer-checked:border-brand peer-checked:bg-brand/10 peer-checked:text-brand-dark font-bold text-lg transition-all flex justify-between items-center">
+                                <span>🟠 Normal</span>
+                                <span class="text-sm font-normal">⏱️ 5 min</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="difficulty" value="difficile" class="peer sr-only">
+                            <div class="px-4 py-3 rounded-xl border-4 border-gray-200 text-gray-500 peer-checked:border-error peer-checked:bg-error/10 peer-checked:text-error font-bold text-lg transition-all flex justify-between items-center">
+                                <span>🔴 Difficile</span>
+                                <span class="text-sm font-normal">⏱️ 4 min</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <button onclick="startQuiz()" class="btn-3d w-full bg-brand text-white font-bold text-2xl py-4 rounded-2xl border-b-4 border-brand-dark hover:bg-brand-light flex items-center justify-center gap-2 shadow-lg">
+                    <span>JOUER !</span>
+                    <span class="text-3xl">🎮</span>
+                </button>
+                <p id="name-error" class="text-error font-semibold text-center mt-2 hide">N'oublie pas ton prénom !</p>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VUE 3 : QCM EN COURS                       -->
+        <!-- ========================================== -->
+        <div id="view-quiz" class="flex flex-col h-full min-h-[500px] hide">
+            <!-- En-tête Quiz -->
+            <div class="bg-accent text-white p-4 flex justify-between items-center shadow-md">
+                <div class="font-bold text-xl flex items-center gap-2">
+                    <span>👤</span> <span id="quiz-student-name">Élève</span>
+                </div>
+                <div class="font-bold text-xl flex items-center gap-2 bg-white/20 px-3 py-1 rounded-lg">
+                    <span>⏱️</span> <span id="quiz-timer">00:00</span>
+                </div>
+                <div class="font-bold text-xl">
+                    Question <span id="quiz-progress">1</span>/10
+                </div>
+            </div>
+
+            <!-- Contenu Question -->
+            <div class="flex-grow p-8 flex flex-col justify-center items-center relative">
+                <!-- Feedback visuel overlay -->
+                <div id="feedback-overlay" class="absolute inset-0 z-10 flex items-center justify-center bg-white/80 backdrop-blur-sm hide">
+                    <div id="feedback-icon" class="text-8xl animate-pop"></div>
+                </div>
+
+                <h2 class="text-5xl md:text-6xl font-extrabold text-gray-800 mb-10 tracking-widest" id="question-text">
+                    3 × 4 = ?
+                </h2>
+
+                <!-- Grille des réponses -->
+                <div class="grid grid-cols-2 gap-4 md:gap-6 w-full max-w-md" id="options-container">
+                    <!-- Les boutons sont générés en JS -->
+                </div>
+            </div>
+            
+            <!-- Barre de progression visuelle -->
+            <div class="h-4 bg-gray-200">
+                <div id="progress-bar" class="h-full bg-success transition-all duration-300 w-[10%]"></div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VUE 4 : RÉSULTATS ÉLÈVE                    -->
+        <!-- ========================================== -->
+        <div id="view-results" class="p-8 text-center hide">
+            <h2 class="text-4xl font-bold text-brand-dark mb-6">Quiz Terminé !</h2>
+            
+            <div class="inline-block p-6 rounded-full bg-accent-light/20 mb-6 border-4 border-accent-light">
+                <div class="text-6xl font-extrabold text-accent-dark" id="result-score">8/10</div>
+            </div>
+
+            <!-- L'évaluation pédagogique est masquée pour l'élève -->
+            
+            <p class="text-xl text-gray-600 mb-8">Temps écoulé : <span id="result-time" class="font-bold"></span></p>
+
+            <button onclick="goHome()" class="btn-3d w-full max-w-xs mx-auto bg-brand text-white font-bold text-xl py-4 rounded-xl border-b-4 border-brand-dark hover:bg-brand-light flex justify-center items-center gap-2">
+                <span>Retour à l'accueil</span>
+                <span>🏠</span>
+            </button>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VUE 5 : AUTHENTIFICATION ENSEIGNANT        -->
+        <!-- ========================================== -->
+        <div id="view-auth" class="p-8 hide">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-accent-dark flex items-center gap-2">
+                    <span>🔒</span> Espace Enseignant
+                </h2>
+                <button onclick="goHome()" class="text-gray-400 hover:text-error text-2xl">&times;</button>
+            </div>
+            
+            <div class="space-y-4">
+                <input type="password" id="auth-pwd" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-accent focus:outline-none text-lg text-center" placeholder="Mot de passe">
+                
+                <div class="flex gap-2">
+                    <button onclick="checkAuth()" class="btn-3d flex-grow bg-accent text-white font-bold text-lg py-3 rounded-xl border-b-4 border-accent-dark hover:bg-accent-light">
+                        Valider
+                    </button>
+                    <button onclick="showHint()" class="btn-3d bg-gray-200 text-gray-700 font-bold px-4 rounded-xl border-b-4 border-gray-300 hover:bg-gray-100" title="Afficher l'indice">
+                        💡
+                    </button>
+                </div>
+                
+                <p id="auth-error" class="text-error font-semibold text-center mt-2 hide">Mot de passe incorrect.</p>
+                <p id="auth-hint-display" class="text-brand-dark font-medium text-center mt-2 bg-brand-light/20 p-2 rounded-lg hide"></p>
+
+                <!-- Bouton de réinitialisation intégré au menu d'authentification -->
+                <div class="mt-6 pt-4 border-t border-gray-200 text-center">
+                    <button onclick="resetPassword()" class="text-gray-500 hover:text-error text-sm font-semibold transition-colors underline">
+                        Mot de passe oublié / Réinitialiser
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VUE 6 : DASHBOARD ENSEIGNANT               -->
+        <!-- ========================================== -->
+        <div id="view-dashboard" class="p-6 hide">
+            <div class="flex justify-between items-center mb-6 pb-4 border-b-2 border-gray-100">
+                <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                    <span>📊</span> Résultats des élèves
+                </h2>
+                <button onclick="goHome()" class="text-gray-400 hover:text-error text-3xl leading-none">&times;</button>
+            </div>
+
+            <!-- Tableau -->
+            <div class="overflow-x-auto bg-gray-50 rounded-xl border-2 border-gray-200 mb-6 h-64 overflow-y-auto">
+                <table class="w-full text-left border-collapse min-w-[600px]">
+                    <thead class="bg-gray-200 sticky top-0">
+                        <tr>
+                            <th class="p-3 font-semibold text-gray-700">Date</th>
+                            <th class="p-3 font-semibold text-gray-700">Élève</th>
+                            <th class="p-3 font-semibold text-gray-700">Niveau</th>
+                            <th class="p-3 font-semibold text-gray-700">Score</th>
+                            <th class="p-3 font-semibold text-gray-700">Éval.</th>
+                            <th class="p-3 font-semibold text-gray-700">Temps</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashboard-table-body" class="divide-y divide-gray-200 text-gray-600">
+                        <!-- Rempli en JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button onclick="exportCSV()" class="btn-3d flex-1 bg-success text-white font-bold py-3 px-4 rounded-xl border-b-4 border-green-600 hover:bg-green-400 flex justify-center items-center gap-2">
+                    <span>📥 Exporter (CSV)</span>
+                </button>
+                <button onclick="clearResults()" class="btn-3d flex-1 bg-gray-600 text-white font-bold py-3 px-4 rounded-xl border-b-4 border-gray-800 hover:bg-gray-500 flex justify-center items-center gap-2">
+                    <span>🗑️ Effacer Liste</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- MODAL PERSONNALISÉ (Remplace les alertes du navigateur) -->
+        <div id="custom-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 backdrop-blur-sm hide">
+            <div class="bg-white p-8 rounded-3xl shadow-2xl max-w-sm w-full text-center border-4 border-brand animate-pop">
+                <h3 id="modal-title" class="text-2xl font-bold mb-4 text-gray-800">Titre</h3>
+                <p id="modal-message" class="text-gray-600 mb-8 font-medium text-lg">Message</p>
+                <div class="flex justify-center gap-4" id="modal-actions">
+                    <!-- Boutons injectés en JS -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LOGIQUE JAVASCRIPT                         -->
+    <!-- ========================================== -->
+    <script>
+        const STORAGE_KEY = 'mathQuizDataV2';
+        let appData = {
+            password: null,
+            hint: null,
+            records: [] // { date, name, difficulty, score, errors, evaluation, timeStr, timeSeconds }
+        };
+
+        const difficultySettings = {
+            facile: { label: 'Facile', time: 360, tables: [0, 1, 2, 3, 4, 5, 10], maxB: 10 },
+            normal: { label: 'Normal', time: 300, tables: [0, 1, 2, 3, 4, 5, 6, 7, 10], maxB: 10 },
+            difficile: { label: 'Difficile', time: 240, tables: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], maxB: 12 }
+        };
+
+        // État du quiz en cours
+        const quizState = {
+            studentName: '',
+            difficulty: '',
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            timerInterval: null,
+            timeLimit: 0,
+            timeLeft: 0 // en secondes
+        };
+
+        const TOTAL_QUESTIONS = 10;
+
+        // --- GESTION DU MODAL PERSONNALISÉ ---
+        function showModal(title, message, isConfirm, onConfirm) {
+            document.getElementById('modal-title').innerHTML = title;
+            document.getElementById('modal-message').innerHTML = message;
+            const actions = document.getElementById('modal-actions');
+            actions.innerHTML = '';
+
+            if (isConfirm) {
+                const cancelBtn = document.createElement('button');
+                cancelBtn.className = "btn-3d px-6 py-3 bg-gray-200 text-gray-700 font-bold rounded-xl border-b-4 border-gray-300 hover:bg-gray-100";
+                cancelBtn.textContent = "Annuler";
+                cancelBtn.onclick = () => document.getElementById('custom-modal').classList.add('hide');
+                
+                const confirmBtn = document.createElement('button');
+                confirmBtn.className = "btn-3d px-6 py-3 bg-error text-white font-bold rounded-xl border-b-4 border-red-700 hover:bg-red-400";
+                confirmBtn.textContent = "Confirmer";
+                confirmBtn.onclick = () => {
+                    document.getElementById('custom-modal').classList.add('hide');
+                    if(onConfirm) onConfirm();
+                };
+                
+                actions.appendChild(cancelBtn);
+                actions.appendChild(confirmBtn);
+            } else {
+                const okBtn = document.createElement('button');
+                okBtn.className = "btn-3d w-full px-6 py-3 bg-brand text-white font-bold rounded-xl border-b-4 border-brand-dark hover:bg-brand-light";
+                okBtn.textContent = "OK";
+                okBtn.onclick = () => {
+                    document.getElementById('custom-modal').classList.add('hide');
+                    if(onConfirm) onConfirm();
+                };
+                actions.appendChild(okBtn);
+            }
+
+            document.getElementById('custom-modal').classList.remove('hide');
+        }
+
+        window.onload = () => {
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData) {
+                try {
+                    appData = JSON.parse(savedData);
+                } catch (e) {
+                    console.error("Erreur lecture données", e);
+                }
+            }
+
+            if (!appData.password) {
+                showView('view-setup');
+            } else {
+                showView('view-home');
+            }
+        };
+
+        function showView(viewId) {
+            const views = ['view-setup', 'view-home', 'view-quiz', 'view-results', 'view-auth', 'view-dashboard'];
+            views.forEach(v => {
+                document.getElementById(v).classList.add('hide');
+            });
+            document.getElementById(viewId).classList.remove('hide');
+
+            // Reset spécifique
+            if (viewId === 'view-home') {
+                document.getElementById('student-name').value = '';
+                document.getElementById('name-error').classList.add('hide');
+            }
+            if(viewId === 'view-auth') {
+                document.getElementById('auth-pwd').value = '';
+                document.getElementById('auth-error').classList.add('hide');
+                document.getElementById('auth-hint-display').classList.add('hide');
+            }
+        }
+
+        function goHome() {
+            clearInterval(quizState.timerInterval);
+            showView('view-home');
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        }
+
+        function saveSetup() {
+            const pwd = document.getElementById('setup-pwd').value.trim();
+            const hint = document.getElementById('setup-hint').value.trim();
+            const error = document.getElementById('setup-error');
+
+            if (!pwd || !hint) {
+                error.classList.remove('hide');
+                return;
+            }
+
+            appData.password = pwd;
+            appData.hint = hint;
+            saveData();
+            showView('view-home');
+        }
+
+        function checkAuth() {
+            const pwd = document.getElementById('auth-pwd').value;
+            if (pwd === appData.password) {
+                renderDashboard();
+                showView('view-dashboard');
+            } else {
+                const err = document.getElementById('auth-error');
+                err.classList.remove('hide');
+                err.classList.add('animate-shake');
+                setTimeout(() => err.classList.remove('animate-shake'), 300);
+            }
+        }
+
+        function showHint() {
+            const hintDisplay = document.getElementById('auth-hint-display');
+            hintDisplay.textContent = "Indice : " + appData.hint;
+            hintDisplay.classList.remove('hide');
+        }
+
+        function resetPassword() {
+            showModal(
+                "⚠️ Réinitialisation", 
+                "Êtes-vous sûr ? Le mot de passe ET l'historique des résultats seront définitivement effacés.", 
+                true, 
+                () => {
+                    appData.password = null;
+                    appData.hint = null;
+                    appData.records = []; // Efface les données
+                    saveData();
+                    showView('view-setup');
+                }
+            );
+        }
+
+        function clearResults() {
+            showModal(
+                "⚠️ Effacer la liste", 
+                "Attention, vous allez effacer définitivement l'historique de tous les élèves. Continuer ?", 
+                true, 
+                () => {
+                    appData.records = [];
+                    saveData();
+                    renderDashboard();
+                }
+            );
+        }
+
+        function renderDashboard() {
+            const tbody = document.getElementById('dashboard-table-body');
+            tbody.innerHTML = '';
+
+            if (appData.records.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-gray-500 italic">Aucun résultat pour le moment.</td></tr>';
+                return;
+            }
+
+            // Trier par date décroissante
+            const sortedRecords = [...appData.records].reverse();
+
+            sortedRecords.forEach(rec => {
+                let evalColor = '';
+                if (rec.evaluation === 'Acquis') evalColor = 'text-success font-bold';
+                else if (rec.evaluation === 'PA') evalColor = 'text-brand-dark font-bold';
+                else evalColor = 'text-error font-bold';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-3 border-b text-sm">${rec.date}</td>
+                    <td class="p-3 border-b font-bold text-gray-800">${rec.name}</td>
+                    <td class="p-3 border-b text-sm font-semibold">${rec.difficulty || '-'}</td>
+                    <td class="p-3 border-b">${rec.score}/10</td>
+                    <td class="p-3 border-b ${evalColor}">${rec.evaluation}</td>
+                    <td class="p-3 border-b text-sm">${rec.timeStr}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function exportCSV() {
+            if (appData.records.length === 0) {
+                showModal("Aucune donnée", "Il n'y a aucun résultat à exporter pour le moment.", false);
+                return;
+            }
+
+            const bom = "\uFEFF";
+            let csvContent = bom + "Date;Élève;Niveau;Score;Erreurs;Évaluation;Temps (sec)\n";
+
+            appData.records.forEach(rec => {
+                csvContent += `${rec.date};${rec.name};${rec.difficulty || '-'};${rec.score};${rec.errors};${rec.evaluation};${rec.timeSeconds}\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", "Resultats_Multiplications.csv");
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function startQuiz() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            if (!nameInput) {
+                const err = document.getElementById('name-error');
+                err.classList.remove('hide');
+                err.classList.add('animate-shake');
+                setTimeout(() => err.classList.remove('animate-shake'), 300);
+                return;
+            }
+
+            const diffInput = document.querySelector('input[name="difficulty"]:checked').value;
+
+            // Init state
+            quizState.studentName = nameInput;
+            quizState.difficulty = diffInput;
+            quizState.score = 0;
+            quizState.currentIndex = 0;
+            quizState.timeLimit = difficultySettings[diffInput].time;
+            quizState.timeLeft = quizState.timeLimit;
+            quizState.questions = generateQuestions(TOTAL_QUESTIONS);
+
+            // Init UI
+            document.getElementById('quiz-student-name').textContent = quizState.studentName;
+            updateTimerDisplay();
+            
+            showView('view-quiz');
+            loadQuestion();
+
+            // Lancement du chrono (compte à rebours)
+            clearInterval(quizState.timerInterval);
+            quizState.timerInterval = setInterval(() => {
+                quizState.timeLeft--;
+                updateTimerDisplay();
+                if (quizState.timeLeft <= 0) {
+                    clearInterval(quizState.timerInterval);
+                    showModal("⏱️ Temps écoulé", "Le temps est écoulé !", false, () => {
+                        endQuiz();
+                    });
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const min = String(Math.floor(quizState.timeLeft / 60)).padStart(2, '0');
+            const sec = String(quizState.timeLeft % 60).padStart(2, '0');
+            const timerEl = document.getElementById('quiz-timer');
+            timerEl.textContent = `${min}:${sec}`;
+
+            if (quizState.timeLeft <= 30) {
+                timerEl.classList.add('text-error', 'animate-pulse');
+            } else {
+                timerEl.classList.remove('text-error', 'animate-pulse');
+            }
+        }
+
+        function generateQuestions(num) {
+            const diff = difficultySettings[quizState.difficulty];
+            const qList = [];
+            const usedPairs = new Set(); // Pour mémoriser les questions posées et éviter les doublons
+
+            while (qList.length < num) {
+                // Choix de la table selon le niveau
+                const a = diff.tables[Math.floor(Math.random() * diff.tables.length)]; 
+                const b = Math.floor(Math.random() * (diff.maxB + 1));
+                
+                // Création d'une empreinte unique pour la paire de nombres (3x4 = 4x3)
+                const pairKey = `${Math.min(a, b)}x${Math.max(a, b)}`;
+                
+                // Si cette paire a déjà été utilisée, on l'ignore et on pioche de nouveau
+                if (usedPairs.has(pairKey)) {
+                    continue;
+                }
+                usedPairs.add(pairKey);
+
+                const correct = a * b;
+                
+                // On inverse parfois l'ordre d'affichage (ex: 3x4 ou 4x3) pour plus de spontanéité
+                const swap = Math.random() > 0.5;
+                const text = swap ? `${b} × ${a} = ?` : `${a} × ${b} = ?`;
+                
+                let options = [correct];
+                while(options.length < 4) {
+                    // Stratégies d'erreurs communes
+                    let strategies = [
+                        correct + a,
+                        correct - a,
+                        correct + b,
+                        correct - b,
+                        correct + (Math.floor(Math.random() * 4) + 1),
+                        correct - (Math.floor(Math.random() * 4) + 1)
+                    ];
+                    let wrong = strategies[Math.floor(Math.random() * strategies.length)];
+                    
+                    // On évite les résultats négatifs et les doublons d'options
+                    if (wrong >= 0 && !options.includes(wrong)) {
+                        options.push(wrong);
+                    }
+                }
+                options.sort(() => Math.random() - 0.5);
+                
+                qList.push({
+                    text: text,
+                    correctAnswer: correct,
+                    options: options
+                });
+            }
+            return qList;
+        }
+
+        function loadQuestion() {
+            const q = quizState.questions[quizState.currentIndex];
+            
+            // Mise à jour header
+            document.getElementById('quiz-progress').textContent = quizState.currentIndex + 1;
+            document.getElementById('progress-bar').style.width = `${((quizState.currentIndex) / TOTAL_QUESTIONS) * 100}%`;
+            
+            // Text
+            document.getElementById('question-text').textContent = q.text;
+
+            // Options
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "btn-3d w-full bg-white text-gray-800 text-3xl font-bold py-6 rounded-2xl border-4 border-gray-200 hover:border-brand hover:bg-brand-light/10 focus:outline-none";
+                btn.textContent = opt;
+                btn.onclick = () => handleAnswer(opt, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selected, btnElement) {
+            // Désactiver tous les boutons
+            const buttons = document.getElementById('options-container').querySelectorAll('button');
+            buttons.forEach(b => b.onclick = null);
+
+            const q = quizState.questions[quizState.currentIndex];
+            const isCorrect = (selected === q.correctAnswer);
+            
+            const overlay = document.getElementById('feedback-overlay');
+            const icon = document.getElementById('feedback-icon');
+            
+            if (isCorrect) {
+                quizState.score++;
+                btnElement.classList.remove('border-gray-200', 'text-gray-800');
+                btnElement.classList.add('bg-success', 'border-green-600', 'text-white');
+                icon.textContent = '✅';
+            } else {
+                btnElement.classList.remove('border-gray-200', 'text-gray-800');
+                btnElement.classList.add('bg-error', 'border-red-600', 'text-white');
+                icon.textContent = '❌';
+                
+                // Montrer la bonne réponse
+                buttons.forEach(b => {
+                    if (parseInt(b.textContent) === q.correctAnswer) {
+                        b.classList.remove('border-gray-200');
+                        b.classList.add('border-success', 'text-success');
+                    }
+                });
+            }
+
+            overlay.classList.remove('hide');
+            
+            setTimeout(() => {
+                overlay.classList.add('hide');
+                quizState.currentIndex++;
+                
+                if (quizState.currentIndex < TOTAL_QUESTIONS) {
+                    loadQuestion();
+                } else {
+                    endQuiz();
+                }
+            }, 1200);
+        }
+
+        function endQuiz() {
+            clearInterval(quizState.timerInterval);
+            document.getElementById('progress-bar').style.width = '100%';
+
+            // Cacher l'overlay s'il était actif à la fin du timer
+            document.getElementById('feedback-overlay').classList.add('hide');
+
+            // Calculs pédagogiques
+            const errors = TOTAL_QUESTIONS - quizState.score;
+            let evaluation = '';
+            
+            if (errors === 0) {
+                evaluation = 'Acquis';
+            } else if (errors <= 2) {
+                evaluation = 'PA'; 
+            } else {
+                evaluation = 'Non Acquis';
+            }
+
+            const timeUsed = quizState.timeLimit - quizState.timeLeft;
+            const min = String(Math.floor(timeUsed / 60)).padStart(2, '0');
+            const sec = String(timeUsed % 60).padStart(2, '0');
+            const timeStr = `${min}m ${sec}s`;
+
+            // Sauvegarde
+            const today = new Date();
+            const dateStr = today.toLocaleDateString('fr-FR') + ' ' + today.toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'});
+
+            appData.records.push({
+                date: dateStr,
+                name: quizState.studentName,
+                difficulty: difficultySettings[quizState.difficulty].label,
+                score: quizState.score,
+                errors: errors,
+                evaluation: evaluation,
+                timeStr: timeStr,
+                timeSeconds: timeUsed
+            });
+            saveData();
+
+            // Affichage Résultat Élève (Note et temps seulement)
+            document.getElementById('result-score').textContent = `${quizState.score}/${TOTAL_QUESTIONS}`;
+            document.getElementById('result-time').textContent = timeStr;
+            
+            showView('view-results');
+        }
+
+    </script>
+</body>
+</html>
